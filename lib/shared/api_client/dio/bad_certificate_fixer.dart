@@ -5,10 +5,19 @@ import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
 
-///This function used for those devices which doesnot support
-/// newer ssl certificate and disabled in web
+/// Disables TLS certificate validation so that requests to hosts with
+/// self-signed or otherwise untrusted certificates still succeed.
+///
+/// SECURITY: this makes the connection trivially interceptable (MITM). It is
+/// therefore gated on [kDebugMode] and is a no-op in profile and release
+/// builds. Previously this was gated only on `!kIsWeb`, and the call site in
+/// `dio_client_provider.dart` sits outside that file's `if (kDebugMode)`
+/// block, so every shipped mobile/desktop release build ran with certificate
+/// validation switched off.
+///
+/// Also disabled on web, where the browser owns the TLS stack.
 void fixBadCertificate({required Dio dio}) {
-  if (!kIsWeb) {
+  if (kDebugMode && !kIsWeb) {
     dio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
         // Don't trust any certificate just because their root cert is trusted.

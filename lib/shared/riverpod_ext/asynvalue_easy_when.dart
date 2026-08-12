@@ -220,6 +220,18 @@ class DefaultDioErrorWidget extends StatelessWidget {
             .make()
             .p8()
             .flexible();
+      // `dio` adds new DioExceptionType members in minor releases
+      // (`transformTimeout` arrived after this file was written), which turns
+      // an exhaustive switch into a compile error. Degrade gracefully instead.
+      // ignore: unreachable_switch_default
+      default:
+        return 'Something went wrong.Please try again later.'
+            .text
+            .bold
+            .sm
+            .make()
+            .p8()
+            .flexible();
     }
   }
 }
